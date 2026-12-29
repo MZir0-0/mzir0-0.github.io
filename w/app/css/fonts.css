@@ -1,0 +1,18 @@
+/* Fraunces for logo, names and digits; Playfair Display Italic covers the Cyrillic next to it; Inter and Open Runde for text */
+@font-face{font-family:Wrother;src:url(../fonts/fraunces-bold-italic.woff2) format("woff2");font-style:italic;font-weight:700;font-display:block;unicode-range:U+0020-00FF,U+2010-2026}
+@font-face{font-family:Wrother;src:url(../fonts/playfair-italic-cyr.woff2) format("woff2");font-style:italic;font-weight:700;font-display:block;unicode-range:U+0400-04FF}
+@font-face{font-family:WrotherLight;src:url(../fonts/fraunces-light-italic.woff2) format("woff2");font-style:italic;font-weight:300;font-display:block}
+@font-face{font-family:WrotherThin;src:url(../fonts/fraunces-thin.woff2) format("woff2");font-weight:100;font-display:block}
+@font-face{font-family:WrotherBlack;src:url(../fonts/fraunces-black.woff2) format("woff2");font-weight:900;font-display:block}
+@font-face{font-family:WSans;src:url(../fonts/inter-cyr.woff2) format("woff2");font-weight:100 900;font-display:block;unicode-range:U+0301,U+0400-04FF,U+2116}
+@font-face{font-family:WSans;src:url(../fonts/inter-latin.woff2) format("woff2");font-weight:100 900;font-display:block;unicode-range:U+0000-00FF,U+2000-206F,U+2190-2212}
+@font-face{font-family:WRound;src:url(../fonts/openrunde-bold.woff2) format("woff2");font-weight:700;font-display:block;unicode-range:U+0020-00FF,U+2010-2026}
+@font-face{font-family:WRound;src:url(../fonts/openrunde-medium.woff2) format("woff2");font-weight:500;font-display:block;unicode-range:U+0020-00FF,U+2010-2026}
+@font-face{font-family:WRound;src:url(../fonts/inter-cyr.woff2) format("woff2");font-weight:100 900;font-display:block;unicode-range:U+0301,U+0400-04FF,U+2116}
+/* The pixel letter: Fusion Pixel 10px (TakWolf) for text, Press Start 2P (CodeMan38) for titles and digits. Both under the SIL Open Font License 1.1 */
+@font-face{font-family:Pix;src:url(../fonts/pix-cyr.woff2) format("woff2");font-display:block;unicode-range:U+0400-04FF,U+2116}
+@font-face{font-family:Pix;src:url(../fonts/pix-latin.woff2) format("woff2");font-display:block;unicode-range:U+0020-00FF,U+0131,U+0152-0153,U+2010-2026,U+2032-2033,U+2122}
+@font-face{font-family:Pix;src:url(../fonts/pix-ext.woff2) format("woff2");font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-0233,U+20AC,U+20BD,U+2190-2193,U+2212,U+2605-2606,U+2665,U+2764}
+@font-face{font-family:PixBig;src:url(../fonts/pixbig-cyr.woff2) format("woff2");font-display:block;unicode-range:U+0400-04FF,U+2116}
+@font-face{font-family:PixBig;src:url(../fonts/pixbig-latin.woff2) format("woff2");font-display:block;unicode-range:U+0020-00FF,U+0131,U+0152-0153,U+2010-2026}
+@font-face{font-family:PixBig;src:url(../fonts/pixbig-ext.woff2) format("woff2");font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-0233}

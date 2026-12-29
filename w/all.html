@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Ссылки</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f84d9">
+<link rel="icon" href="app/icon.png">
+<link rel="apple-touch-icon" href="app/icon.png">
+<link rel="stylesheet" href="app/css/fonts.css">
+<style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#2f62b8;color:#fff;font:500 17px/1.4 WRound,system-ui,sans-serif}main{max-width:520px;margin:auto;padding:max(40px,env(safe-area-inset-top)) 20px 60px}h1{font-size:32px;line-height:1.1;margin:0 0 10px}p{margin:0 0 24px}ul{list-style:none;padding:0;margin:0}li{display:flex;align-items:center;gap:8px;padding:12px 0;border-top:1px solid #ffffff59}li b{flex:1;font-size:20px}a,button{font:inherit;color:inherit;min-height:44px;padding:0 8px;display:inline-flex;align-items:center}button{border:0;background:#fff6d8;color:#1d17a8;padding:0 14px;cursor:pointer;min-width:136px;justify-content:center}button:active{opacity:.8}:focus-visible{outline:3px solid #fff6d8;outline-offset:2px}</style>
+</head>
+<body><main><h1>Ссылки для друзей</h1><p id="note">Загружаю</p><ul></ul></main>
+<script type="module">
+import { chest, keyOf, json } from './app/js/open.js';
+const note = document.getElementById('note');
+try {
+  const list = json(await (await chest(keyOf()))('list')); note.textContent = 'Эту страницу никому не кидай, тут все девять';
+  for (const [name, hash] of list) {
+    const u = new URL('./' + hash, location.href).href, li = document.createElement('li'), b = document.createElement('b'), a = document.createElement('a'), c = document.createElement('button');
+    b.textContent = name; a.href = u; a.target = '_blank'; a.textContent = 'Открыть'; c.type = 'button'; c.textContent = 'Скопировать'; li.append(b, a, c); document.querySelector('ul').append(li);
+    c.addEventListener('click', async () => { try { await navigator.clipboard.writeText(u); c.textContent = 'Скопировано'; setTimeout(() => { c.textContent = 'Скопировать'; }, 1600); } catch (e) { prompt('Скопируй ссылку', u); } });
+  }
+} catch (e) { note.textContent = 'Список не открылся. Проверь, что ссылка целая'; }
+</script></body>
+</html>
