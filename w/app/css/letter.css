@@ -99,3 +99,7 @@ a.px-quiet{display:grid;place-items:center}
 .fly-old{display:block;animation:fly-in .35s cubic-bezier(.2,1.5,.4,1) both;transform-origin:0 0}.fly-old i{display:block;font-style:normal;font-size:.62em;margin-top:.3em}
 @keyframes fly-in{from{transform:scale(2.2);opacity:0}}
 .letter>.fly-say{position:absolute;left:0;right:0;top:calc(var(--u)*78 + env(safe-area-inset-top));margin:0;padding:0 24px;text-align:center;color:#fff;font:700 calc(var(--u)*30)/1.15 WRound,sans-serif;text-wrap:balance;-webkit-font-smoothing:antialiased}
+/* the photo by a separate link */
+.px-shoot{position:absolute;left:0;right:0;top:calc(var(--a)*22 + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:calc(var(--a)*4);text-align:center;color:var(--night);pointer-events:auto}
+.px-shoot .px-big,.px-shoot .px-say{text-shadow:0 var(--a) #1d17a8,var(--a) 0 #1d17a8,0 calc(var(--a)*-1) #1d17a8,calc(var(--a)*-1) 0 #1d17a8}.px-shoot .px-big{line-height:calc(var(--a)*20)}
+.px-shoot .px-say{font-size:calc(var(--a)*10);line-height:1.2;padding:0 24px;text-wrap:balance}.px-shoot .px-photo{margin:0;width:var(--w)}
