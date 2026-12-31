@@ -203,3 +203,4 @@ canvas.grow{transition:width .7s cubic-bezier(.72,0,.16,1),height .7s cubic-bezi
 .acts .quiet{padding:0}
 
 @media (prefers-reduced-motion:reduce){#wait{animation:none}.ribbon{animation-name:fade}.in .l,.popin,.show-up,.rush .l{animation-name:fade}.rush{animation:none}.dots i{animation-name:fade,none}.marquee>div{animation-duration:40s}}
+.rofl-note{bottom:calc(var(--u)*84 + env(safe-area-inset-bottom));padding:0 calc(var(--u)*26);font-size:calc(var(--u)*18);line-height:calc(var(--u)*24)}
