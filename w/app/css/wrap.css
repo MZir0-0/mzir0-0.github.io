@@ -143,7 +143,13 @@ canvas.grow{transition:width .7s cubic-bezier(.72,0,.16,1),height .7s cubic-bezi
 .memo span{padding:calc(var(--u)*7) calc(var(--u)*13);white-space:nowrap;background:linear-gradient(100deg,#f4fbff,#c3d9ff 55%,#a9b8ff);animation:strip .6s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:var(--at,0s)}
 .memo span:nth-child(3n+2){background:linear-gradient(100deg,#b4fbff,#9cd2ff 60%,#8bb4ff)}.memo span:nth-child(3n){background:linear-gradient(100deg,#e6e2ff,#c4c0ff 60%,#a5a8ff)}
 .memo span:nth-child(odd){align-self:flex-start}.memo span:nth-child(even){align-self:flex-end;--from:inset(0 0 0 100%)}@keyframes strip{from{clip-path:var(--from,inset(0 100% 0 0))}to{clip-path:inset(0)}}.memo.all span{animation:none}
-/* who of you two: each half of the screen is a button */
+/* reactions to an answer about the couple: one big sign, small ones fly up */
+.react{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}.react i{position:absolute;font-style:normal;line-height:1;white-space:nowrap;transform:translate(-50%,-50%);animation:react-up 1.7s cubic-bezier(.2,.6,.4,1) both;animation-delay:var(--at)}
+.react .big{animation:react-big 1.5s linear both}
+@keyframes react-up{from{transform:translate(-50%,0) rotate(0)}70%{opacity:1}to{opacity:0;transform:translate(-50%,-95vh) rotate(var(--r))}}
+@keyframes react-big{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(var(--r))}24%,78%{opacity:1;transform:translate(-50%,-50%) rotate(var(--r))}to{opacity:0;transform:translate(-50%,-62%) rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){.react i{display:none}.react .big{display:block;animation-name:fade}}
+/* she answers for him: each half of the screen is a button */
 .half{position:absolute;left:0;right:0}.half:focus-visible{outline-offset:-8px}
 
 /* runaway button */
