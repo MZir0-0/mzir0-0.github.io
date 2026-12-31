@@ -115,9 +115,6 @@ button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulati
 .disc img{position:absolute;inset:17%;width:66%;height:66%;object-fit:cover;border-radius:50%}
 .disc .hole{position:absolute;inset:0;margin:auto;width:calc(var(--e)*11);height:calc(var(--e)*11);border-radius:50%;background:#0a0824;box-shadow:0 0 0 calc(var(--e)*2.5) #b1fefe}
 .disc .shine{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 22deg,transparent 2%,rgba(134,240,255,.34) 9%,rgba(255,255,255,.2) 11.5%,rgba(134,126,255,.32) 15%,transparent 22% 52%,rgba(134,240,255,.34) 59%,rgba(255,255,255,.2) 61.5%,rgba(134,126,255,.32) 65%,transparent 72%);-webkit-mask:radial-gradient(circle closest-side,transparent 67%,#000 67.8%);mask:radial-gradient(circle closest-side,transparent 67%,#000 67.8%);pointer-events:none}
-.spotify{width:calc(var(--u)*25);height:calc(var(--u)*25);fill:currentColor;flex:none}
-.ribbon{position:absolute;left:50%;transform:translateX(-50%);display:block;min-height:max(44px,calc(var(--u)*46));padding:0 calc(var(--u)*18);background:linear-gradient(100deg,#f4fbff,#c3d9ff 55%,#a9b8ff);color:#0f0b52;font-size:calc(var(--u)*19);letter-spacing:-.005em;white-space:nowrap;text-decoration:none;animation:unroll .7s cubic-bezier(.2,.8,.2,1) backwards}
-.ribbon span{display:flex;align-items:center;gap:calc(var(--u)*10);min-height:inherit;animation:fade .35s .3s backwards}
 @keyframes unroll{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}
 .marquee{position:absolute;left:0;right:0;overflow:hidden;white-space:nowrap}
 .marquee>div{display:inline-block;will-change:transform;animation:slide var(--d,9s) linear infinite}
@@ -208,5 +205,5 @@ canvas.grow{transition:width .7s cubic-bezier(.72,0,.16,1),height .7s cubic-bezi
 .acts{display:flex;flex-wrap:wrap;gap:calc(var(--u)*6) calc(var(--u)*18);margin:calc(var(--u)*14) 0}
 .acts .quiet{padding:0}
 
-@media (prefers-reduced-motion:reduce){#wait{animation:none}.ribbon{animation-name:fade}.in .l,.popin,.show-up,.rush .l{animation-name:fade}.rush{animation:none}.dots i{animation-name:fade,none}.marquee>div{animation-duration:40s}}
+@media (prefers-reduced-motion:reduce){#wait{animation:none}.in .l,.popin,.show-up,.rush .l{animation-name:fade}.rush{animation:none}.dots i{animation-name:fade,none}.marquee>div{animation-duration:40s}}
 .rofl-note{bottom:calc(var(--u)*84 + env(safe-area-inset-bottom));padding:0 calc(var(--u)*26);font-size:calc(var(--u)*18);line-height:calc(var(--u)*24)}
