@@ -17,10 +17,10 @@
 import { chest, keyOf, json } from './app/js/open.js';
 const note = document.getElementById('note');
 try {
-  const list = json(await (await chest(keyOf()))('list')); note.textContent = 'Эту страницу никому не кидай, тут все ссылки';
+  const list = json(await (await chest(keyOf()))('list')); note.textContent = 'Эту страницу никому не кидай, тут все ссылки' + (Date.now() < Date.UTC(2026, 11, 31, 18) ? '. До 20:00 у друзей по ссылке таймер, а «Открыть» здесь пускает во врап только тебя' : '');
   for (const [name, hash] of list) {
     const u = new URL('./' + hash, location.href).href, li = document.createElement('li'), b = document.createElement('b'), a = document.createElement('a'), c = document.createElement('button');
-    b.textContent = name; a.href = u; a.target = '_blank'; a.textContent = 'Открыть'; c.type = 'button'; c.textContent = 'Скопировать'; li.append(b, a, c); document.querySelector('ul').append(li);
+    b.textContent = name; a.href = u; a.target = '_blank'; a.textContent = 'Открыть'; a.addEventListener('click', () => { try { localStorage.setItem('wrother-early', Date.now()); } catch (e) {} }); c.type = 'button'; c.textContent = 'Скопировать'; li.append(b, a, c); document.querySelector('ul').append(li);
     c.addEventListener('click', async () => { try { await navigator.clipboard.writeText(u); c.textContent = 'Скопировано'; setTimeout(() => { c.textContent = 'Скопировать'; }, 1600); } catch (e) { prompt('Скопируй ссылку', u); } });
   }
 } catch (e) { note.textContent = 'Список не открылся. Проверь, что ссылка целая'; }
