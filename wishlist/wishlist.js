@@ -1,5 +1,5 @@
 // WROTHER Wishlist. Код борда стоит в адресе после решётки
-import { sticker, pack, unpack, copy, open } from './sticker.js';
+import { sticker, pack, unpack, copy, open } from './sticker.js?v=3';
 const API = window.WISH_API || 'https://fjuaruvfrrqdndbtnadk.supabase.co/functions/v1/wishlist', $ = s => document.querySelector(s), el = (t, o = {}, ...k) => { const e = Object.assign(document.createElement(t), o); e.append(...k.filter(x => x != null)); return e; };
 const key = location.hash.slice(1).replace(/[^a-z0-9]/gi, ''), box = { get: k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* приватное окно */ } } };
 const device = box.get('wish-device') || [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); box.set('wish-device', device);
@@ -12,9 +12,9 @@ async function api(o, file) {
 }
 
 // ---- борд
-const U = () => Math.max(.9, Math.min(1.25, innerWidth / 402)), CX = 180, CY = 186, spots = [[0, 0]];
+const U = () => Math.max(.9, Math.min(1.25, innerWidth / 402)), CX = 245, CY = 280, spots = [[0, 0]];
 for (let r = 1; spots.length < 301; r++) { let q = 0, s = -r; for (const [a, b] of [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]]) for (let i = 0; i < r; i++) { spots.push([q + s / 2, s]); q += a; s += b; } }
-const rnd = (n, k) => { const v = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v) - .5; }, place = n => [spots[n][0] * CX + rnd(n, 1) * 22, spots[n][1] * CY + rnd(n, 2) * 26];
+const rnd = (n, k) => { const v = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v) - .5; }, place = n => [spots[n][0] * CX + rnd(n, 1) * 28, spots[n][1] * CY + rnd(n, 2) * 32];
 const V = { x: 0, y: 0, k: 1, vx: 0, vy: 0 }, items = new Map(), down = new Map(); let raf = 0, moved = false, pinch = 0, area = [0, 0, 0, 0], to = null, last = 0;
 const scale = () => V.k * U();
 function edges() { const P = [...items.values()].map(i => i.at); area = P.length ? [Math.min(...P.map(p => p[0])), Math.max(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[1]))] : [0, 0, 0, 0]; }
@@ -26,7 +26,7 @@ function tick(t) {
   else if (!down.size) { const f = Math.exp(-dt / 320), b = 1 - Math.exp(-dt / 110), ox = outX(), oy = outY(); V.x += V.vx * dt; V.y += V.vy * dt; V.vx *= ox ? f * .8 : f; V.vy *= oy ? f * .8 : f; V.x -= ox * b; V.y -= oy * b; go = Math.hypot(V.vx, V.vy) > .01 || Math.hypot(ox, oy) > .3; }
   draw(); if (go) kick();
 }
-const kick = () => { raf ||= requestAnimationFrame(tick); }, zoom = (k, px, py) => { const s = scale(), cx = px - innerWidth / 2, cy = py - innerHeight / 2, wx = V.x + cx / s, wy = V.y + cy / s; V.k = Math.max(.45, Math.min(1.8, k)); V.x = wx - cx / scale(); V.y = wy - cy / scale(); };
+const kick = () => { raf ||= requestAnimationFrame(tick); }, zoom = (k, px, py) => { const s = scale(), cx = px - innerWidth / 2, cy = py - innerHeight / 2, wx = V.x + cx / s, wy = V.y + cy / s; V.k = Math.max(.35, Math.min(1.8, k)); V.x = wx - cx / scale(); V.y = wy - cy / scale(); };
 board.addEventListener('pointerdown', e => { if (e.button) return; if (!down.size) moved = false; down.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp, sx: e.clientX, sy: e.clientY }); V.vx = V.vy = 0; to = null; pinch = 0; });
 addEventListener('pointermove', e => {
   const p = down.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y, dt = Math.max(1, e.timeStamp - p.t);

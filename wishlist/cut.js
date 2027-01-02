@@ -27,13 +27,21 @@ function tidy(a, w, h) {
   const big = Math.max(...size), ok = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (size[lab[y * w + x]] > big * .03) for (let v = Math.max(0, y - 2); v <= Math.min(h - 1, y + 2); v++) for (let u = Math.max(0, x - 2); u <= Math.min(w - 1, x + 2); u++) ok[v * w + u] = 1;
   let n = 0; for (let i = 0; i < w * h; i++) { if (!ok[i]) a[i] = 0; if (a[i] > .5) n++; } return n / (w * h);
 }
-const soften = (a, w, h) => { const o = new Float32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0, n = 0; for (let v = Math.max(0, y - 1); v <= Math.min(h - 1, y + 1); v++) for (let u = Math.max(0, x - 1); u <= Math.min(w - 1, x + 1); u++) { s += a[v * w + u]; n++; } o[y * w + x] = Math.max(0, Math.min(1, (s / n - .45) / .5)); } return o; };
+// размытие по Гауссу тремя проходами среднего
+function blur(a, w, h, sigma) {
+  const r = Math.max(1, Math.round(Math.sqrt(sigma * sigma + .25) - .5)), t = new Float32Array(Math.max(w, h)); const line = (at, step, n) => { let s = 0; for (let i = 0; i < n; i++) t[i] = a[at + i * step]; for (let i = -r; i <= r; i++) s += t[Math.max(0, Math.min(n - 1, i))]; for (let i = 0; i < n; i++) { a[at + i * step] = s / (2 * r + 1); s += t[Math.min(n - 1, i + r + 1)] - t[Math.max(0, i - r)]; } };
+  for (let k = 0; k < 3; k++) { for (let y = 0; y < h; y++) line(y * w, 1, w); for (let x = 0; x < w; x++) line(x, w, h); } return a;
+}
+// ровный край вещи: зазубрины уходят, граница чуть внутрь, чтобы не осталось каймы от фона
+const soften = (a, w, h, s) => { blur(a, w, h, s); for (let i = 0; i < a.length; i++) a[i] = Math.max(0, Math.min(1, (a[i] - .42) / .3)); return a; };
 async function mask({ d, w, h, mode }) {
   let clear = 0; for (let i = 3; i < d.length; i += 4) if (d[i] < 128) clear++;
   if (clear > w * h * .03) { const a = new Float32Array(w * h); for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3] / 255; if (mode !== 'keep' && tidy(a, w, h) > .01) return { a, how: 'alpha' }; }
   // заливка даёт точный край, а сеть возвращает то, что слилось с фоном (белый кроссовок на белом)
-  if (mode === 'auto') { const a = flood(d, w, h); if (a) { let b = null; try { b = await guess(d, w, h); } catch (e) { console.warn('cut', e); } const k = tidy(a, w, h); if (k > .015 && k < .97) { const s = soften(a, w, h); if (b) { tidy(b, w, h); for (let i = 0; i < s.length; i++) s[i] = Math.max(s[i], Math.min(1, Math.max(0, (b[i] - .5) * 2.5))); } return { a: s, how: 'flood' }; } } }
-  if (mode !== 'keep') try { const a = await guess(d, w, h), k = tidy(a, w, h); if (k > .03 && k < .97) return { a, how: 'net' }; } catch (e) { console.warn('cut', e); }
+  if (mode === 'auto') { const a = flood(d, w, h); if (a) { let b = null; try { b = await guess(d, w, h); } catch (e) { console.warn('cut', e); } const k = tidy(a, w, h); if (k > .015 && k < .97) { if (b) { blur(b, w, h, Math.max(w, h) / 200); const n = tidy(b, w, h); let all = 0, lost = 0; for (let i = 0; i < a.length; i++) if (b[i] > .6) { all++; if (!a[i]) lost++; }
+      // заливка въелась в саму вещь (чёрное на чёрном, белое на белом): её край рваный, берём ровный край сети
+      if (lost > all * .015 && n > .03 && n < .97) return { a: soften(b, w, h, Math.max(w, h) / 320), how: 'net' }; for (let i = 0; i < a.length; i++) a[i] = Math.max(a[i], Math.min(1, Math.max(0, (b[i] - .5) * 2.5))); } return { a: soften(a, w, h, Math.max(w, h) / 420), how: 'flood' }; } } }
+  if (mode !== 'keep') try { const a = blur(await guess(d, w, h), w, h, Math.max(w, h) / 200), k = tidy(a, w, h); if (k > .03 && k < .97) return { a: soften(a, w, h, Math.max(w, h) / 320), how: 'net' }; } catch (e) { console.warn('cut', e); }
   return { a: new Float32Array(w * h).fill(1), how: 'keep' };
 }
 // квадрат расстояния до ближайшей точки, где on
@@ -42,10 +50,13 @@ function dist(on, w, h) {
   const line = (at, step, len) => { for (let i = 0; i < len; i++) f[i] = g[at + i * step]; let k = 0; v[0] = 0; z[0] = -Infinity; z[1] = Infinity; for (let q = 1; q < len; q++) { let s; for (;;) { const p = v[k]; s = (f[q] + q * q - f[p] - p * p) / (2 * (q - p)); if (s > z[k] || !k) break; k--; } if (s <= z[k]) s = z[k]; v[++k] = q; z[k] = s; z[k + 1] = Infinity; } k = 0; for (let q = 0; q < len; q++) { while (z[k + 1] < q) k++; const p = v[k]; g[at + q * step] = (q - p) * (q - p) + f[p]; } };
   for (let x = 0; x < w; x++) line(x, w, h); for (let y = 0; y < h; y++) line(y * w, 1, w); return g;
 }
-// d: вещь с прозрачностью и полями pad вокруг. R толщина обводки, SHUT закрывает узкие щели
-function outline({ d, w, h, R, SHUT }) {
-  const on = new Uint8Array(w * h), off = new Uint8Array(w * h); for (let i = 0; i < on.length; i++) on[i] = d[i * 4 + 3] > 115 ? 1 : 0; const a = dist(on, w, h), far = (R + SHUT) ** 2; for (let i = 0; i < off.length; i++) off[i] = a[i] > far ? 1 : 0; const b = dist(off, w, h);
-  for (let i = 0; i < on.length; i++) { const t = d[i * 4 + 3] / 255, o = Math.max(0, Math.min(1, (Math.sqrt(b[i]) - SHUT) / 1.6 + .5)); for (let k = 0; k < 3; k++) d[i * 4 + k] = d[i * 4 + k] * t + 255 * (1 - t); d[i * 4 + 3] = 255 * Math.max(o, t); }
+// d: вещь с прозрачностью и полями вокруг. R толщина обводки, SHUT закрывает узкие щели, SOFT скругляет углы и ровняет сам контур
+function outline({ d, w, h, R, SHUT, SOFT }) {
+  const on = new Uint8Array(w * h), off = new Uint8Array(w * h); for (let i = 0; i < on.length; i++) on[i] = d[i * 4 + 3] > 115 ? 1 : 0;
+  const a = dist(on, w, h), far = (R + SHUT) ** 2; for (let i = 0; i < off.length; i++) off[i] = a[i] > far ? 1 : 0; const b = dist(off, w, h), out = new Uint8Array(w * h); for (let i = 0; i < out.length; i++) out[i] = b[i] > SHUT * SHUT ? 1 : 0;
+  // расстояние до контура со знаком: размытое, оно даёт плавную линию без ступенек
+  const inn = out.map(v => 1 - v), p = dist(inn, w, h), q = dist(out, w, h), f = new Float32Array(w * h); for (let i = 0; i < f.length; i++) f[i] = Math.max(-R * 2, Math.min(R * 2, Math.sqrt(p[i]) - Math.sqrt(q[i]))); blur(f, w, h, SOFT);
+  for (let i = 0; i < on.length; i++) { const t = d[i * 4 + 3] / 255, o = Math.max(0, Math.min(1, (f[i] + 1.2) / 1.8 + .5)); for (let k = 0; k < 3; k++) d[i * 4 + k] = d[i * 4 + k] * t + 255 * (1 - t); d[i * 4 + 3] = 255 * Math.max(o, t); }
   return { d };
 }
 onmessage = async ({ data }) => { try { const r = data.do === 'mask' ? await mask(data) : outline(data); postMessage({ id: data.id, ...r }); } catch (e) { postMessage({ id: data.id, error: String(e) }); } };
