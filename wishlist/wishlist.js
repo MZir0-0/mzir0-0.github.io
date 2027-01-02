@@ -43,7 +43,7 @@ addEventListener('resize', draw);
 function put(w, ready) {
   const at = place(w.slot), b = el('button', { type: 'button', className: 'it' }), i = { w, at, b, c: null }; b.setAttribute('aria-label', [w.title, w.price].filter(Boolean).join(', ')); b.style.cssText = `left:${at[0]}px;top:${at[1]}px;--r:${(rnd(w.slot, 3) * 11).toFixed(1)}deg;width:10px;height:10px;visibility:hidden`; items.set(w.id, i); plane.append(b);
   const show = c => { i.c = c; const k = Math.min(Math.sqrt(150 * 150 / c.width / c.height), 184 / Math.max(c.width, c.height)); b.style.width = c.width * k + 'px'; b.style.height = c.height * k + 'px'; b.style.visibility = ''; b.replaceChildren(c); if (!calm.matches) b.animate([{ scale: '.6', opacity: 0 }, { scale: '1', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,1.3,.4,1)' }); };
-  b.addEventListener('click', () => { if (i.c) look(i); }); b.addEventListener('focus', () => { if (b.matches(':focus-visible')) { to = [...at]; last = performance.now(); kick(); } }); i.done = ready ? Promise.resolve(show(ready)) : unpack(w.img).then(show).catch(() => { b.remove(); items.delete(w.id); edges(); }); return i;
+  b.addEventListener('click', () => { if (i.c) look(i); }); b.addEventListener('focus', () => { if (!quiet && b.matches(':focus-visible')) { to = [...at]; last = performance.now(); kick(); } }); i.done = ready ? Promise.resolve(show(ready)) : unpack(w.img).then(show).catch(() => { b.remove(); items.delete(w.id); edges(); }); return i;
 }
 async function load() {
   if (!key) { note.textContent = 'Ссылка неполная. Попроси у Максима новую'; return; }
@@ -55,8 +55,12 @@ async function load() {
 const empty = () => { note.textContent = items.size ? '' : 'Пока пусто. Добавь первую вещь по ссылке из магазина'; };
 
 // ---- страница
-let cur = null, turn = 0; const T = () => (calm.matches ? 1 : page.classList.contains('small') ? 320 : 460), E = 'cubic-bezier(.23,1,.32,1)';
-function fly(c, i, out) { const a = i.b.getBoundingClientRect(), b = c.getBoundingClientRect(), iw = i.b.offsetWidth * scale(), far = `translate(${a.left + a.width / 2 - b.left - b.width / 2}px,${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${iw / b.width}) rotate(${i.b.style.getPropertyValue('--r')})`; return c.animate(out ? [{ transform: getComputedStyle(c).transform }, { transform: far }] : [{ transform: far }, { transform: 'none' }], { duration: T(), easing: E, fill: 'both' }); }
+let cur = null, turn = 0, quiet = false; const T = () => (calm.matches ? 1 : page.classList.contains('small') ? 320 : 460), E = 'cubic-bezier(.23,1,.32,1)';
+// место вещи на борде относительно её места на странице. Меряем без сдвига от пальца и без анимации, иначе она улетит мимо
+function fly(c, i, out) {
+  const now = getComputedStyle(c).transform; c.getAnimations().forEach(a => a.cancel()); c.style.transform = 'none'; const a = i.b.getBoundingClientRect(), b = c.getBoundingClientRect(), far = `translate(${a.left + a.width / 2 - b.left - b.width / 2}px,${a.top + a.height / 2 - b.top - b.height / 2}px) rotate(${i.b.style.getPropertyValue('--r')}) scale(${i.b.offsetWidth * scale() / b.width})`; c.style.transform = '';
+  return c.animate(out ? [{ transform: now }, { transform: far }] : [{ transform: far }, { transform: 'none' }], { duration: out ? (calm.matches ? 1 : 300) : T(), easing: E, fill: 'both' });
+}
 const outer = () => [back, sheet, hero.firstElementChild, tools, thumbs], calmEase = 'cubic-bezier(.32,.72,0,1)';
 function rise(name, small) {
   const was = page.hidden, top = was ? 0 : sheet.getBoundingClientRect().top, grew = !was && page.classList.contains('small') && !small; page.hidden = false; page.classList.toggle('small', !!small); page.scrollTop = 0; page.setAttribute('aria-label', name); document.querySelectorAll('header,footer,#board').forEach(e => { e.inert = true; });
@@ -76,9 +80,9 @@ function look(i) {
 }
 const drop = i => { i.b.remove(); items.delete(i.w.id); edges(); empty(); kick(); };
 async function shut() {
-  if (page.hidden) return; const i = cur, small = page.classList.contains('small'), c = small ? null : hero.querySelector('canvas'), my = ++turn, from = `translateY(${pull}px)`, far = { transform: small ? 'translateY(calc(100% + 48px))' : 'translateY(100vh)' }, o = { duration: calm.matches ? 1 : small ? 200 : 380, easing: pull ? calmEase : 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }; cur = null; page.style.pointerEvents = 'none'; document.activeElement?.blur();
-  const A = [sheet.animate([{ transform: from }, far], o), back.animate(small ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: from }, far], o)]; if (!small) { for (const e of [tools, thumbs]) A.push(e.animate([{ transform: from }, far], o)); const h = hero.firstElementChild; if (c && i && !i.gone && i.b.isConnected) A.push(fly(c, i, true)); else if (h) A.push(h.animate([{ transform: from }, far], o)); }
-  await Promise.all(A.map(a => a.finished.catch(() => {}))); page.style.pointerEvents = ''; pull = 0; if (my === turn) { page.hidden = true; hero.replaceChildren(); info.replaceChildren(); bare(); } A.forEach(a => a.cancel()); for (const e of outer()) if (e) e.style.transform = ''; document.querySelectorAll('header,footer,#board').forEach(e => { e.inert = false; }); if (i) { i.b.classList.remove('away'); if (i.gone) drop(i); else i.b.focus({ preventScroll: true }); } else $('#add').focus({ preventScroll: true });
+  if (page.hidden) return; const i = cur, small = page.classList.contains('small'), c = small ? null : hero.querySelector('canvas'), my = ++turn, from = `translateY(${pull}px)`, far = { transform: small ? 'translateY(calc(100% + 48px))' : 'translateY(100vh)' }, o = { duration: calm.matches ? 1 : small ? 200 : 260, easing: pull ? calmEase : 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }; cur = null; page.style.pointerEvents = 'none'; document.activeElement?.blur();
+  const A = [sheet.animate([{ transform: from }, far], o), back.animate(small ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: from }, far], o)]; if (!small) { for (const e of [tools, thumbs]) A.push(e.animate([{ transform: from }, far], o)); const h = hero.firstElementChild; if (c && i && !i.gone && i.b.isConnected) { const f = fly(c, i, true); A.push(f); f.finished.then(() => { i.b.classList.remove('away'); c.style.visibility = 'hidden'; }, () => {}); } else if (h) A.push(h.animate([{ transform: from }, far], o)); }
+  await Promise.all(A.map(a => a.finished.catch(() => {}))); page.style.pointerEvents = ''; pull = 0; if (my === turn) { page.hidden = true; hero.replaceChildren(); info.replaceChildren(); bare(); } A.forEach(a => a.cancel()); for (const e of outer()) if (e) e.style.transform = ''; document.querySelectorAll('header,footer,#board').forEach(e => { e.inert = false; }); if (i) { i.b.classList.remove('away'); if (i.gone) drop(i); else { quiet = true; i.b.focus({ preventScroll: true }); quiet = false; } } else $('#add').focus({ preventScroll: true });
 }
 addEventListener('popstate', shut); $('.x').addEventListener('click', () => history.back()); $('.grab').addEventListener('click', e => { if (!e.detail) history.back(); }); page.addEventListener('click', e => { if (page.classList.contains('small') && !page.hidden && !e.target.closest('.sheet') && e.target.isConnected) history.back(); });
 // тянуть вниз: лист добавления за любое место, страницу вещи за наклейку и за ручку
